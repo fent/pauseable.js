@@ -5,6 +5,7 @@ Pauseable allows you to pause event emitters, timeouts, and intervals. It can gr
 [![npm version](https://img.shields.io/npm/v/pauseable.svg)](https://npmjs.org/package/pauseable)
 [![Node CI](https://github.com/fent/pauseable.js/actions/workflows/nodejs.yml/badge.svg)](https://github.com/fent/pauseable.js/actions/workflows/nodejs.yml)
 [![codecov](https://codecov.io/gh/fent/pauseable.js/branch/master/graph/badge.svg)](https://codecov.io/gh/fent/pauseable.js)
+[![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/fent/pauseable.js)
 
 # Usage
 
