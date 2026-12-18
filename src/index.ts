@@ -44,14 +44,22 @@ export interface Group {
   timers(): GroupItem[];
 }
 
+function clearAutoTimers(target: InternalPauseableEmitter): void {
+  if (target._pauseTimeout) {
+    clearTimeout(target._pauseTimeout);
+    target._pauseTimeout = undefined;
+  }
+  if (target._resumeTimeout) {
+    clearTimeout(target._resumeTimeout);
+    target._resumeTimeout = undefined;
+  }
+}
+
 export function pause(ee: PauseableEmitter, ms?: number): void {
   const target = ee as InternalPauseableEmitter;
   if (target.paused) return;
   target.paused = true;
-  clearTimeout(target._pauseTimeout);
-  clearTimeout(target._resumeTimeout);
-  target._pauseTimeout = undefined;
-  target._resumeTimeout = undefined;
+  clearAutoTimers(target);
   if (!target._bufferedEvents) {
     target._bufferedEvents = [];
   }
@@ -84,10 +92,7 @@ export function resume(ee: PauseableEmitter, ms?: number): void {
   const target = ee as InternalPauseableEmitter;
   if (!target.paused) return;
   target.paused = false;
-  clearTimeout(target._pauseTimeout);
-  clearTimeout(target._resumeTimeout);
-  target._pauseTimeout = undefined;
-  target._resumeTimeout = undefined;
+  clearAutoTimers(target);
 
   if (target._oldEmit) {
     target.emit = target._oldEmit;
@@ -98,8 +103,7 @@ export function resume(ee: PauseableEmitter, ms?: number): void {
     const buffered = target._bufferedEvents;
     target._bufferedEvents = [];
     for (const eventArgs of buffered) {
-      const [event, ...args] = eventArgs;
-      target.emit(event, ...args);
+      target.emit.apply(target, eventArgs);
     }
   }
 
