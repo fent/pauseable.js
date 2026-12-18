@@ -120,7 +120,7 @@ function isEmitter(item: GroupItem): item is PauseableEmitter {
 }
 
 function dispatchGroupAction(
-  items: GroupItem[],
+  items: Set<GroupItem>,
   action: 'pause' | 'resume',
   emitterFn: (ee: PauseableEmitter, delay?: number) => void,
   delay?: number,
@@ -135,24 +135,22 @@ function dispatchGroupAction(
 }
 
 export function createGroup(): Group {
-  const timers: GroupItem[] = [];
+  const timers = new Set<GroupItem>();
+  let activeTimers = 0;
   let paused = false;
-  let done = true;
 
   const group: Group = {
     add(item) {
       const internal = item as InternalGroupItem;
       if (typeof internal._onDone === 'function') {
-        done = false;
+        activeTimers++;
         internal._onDone(() => {
-          timers.splice(timers.indexOf(item), 1);
-          if (!timers.some((timer) => !isEmitter(timer))) {
-            done = true;
-          }
+          timers.delete(item);
+          activeTimers--;
         });
       }
 
-      timers.push(item);
+      timers.add(item);
       return item;
     },
 
@@ -187,8 +185,7 @@ export function createGroup(): Group {
     },
 
     clear() {
-      for (let i = timers.length - 1; i >= 0; i--) {
-        const item = timers[i];
+      for (const item of timers) {
         if (!isEmitter(item)) {
           item.clear();
         }
@@ -200,11 +197,11 @@ export function createGroup(): Group {
     },
 
     isDone() {
-      return done;
+      return activeTimers === 0;
     },
 
     timers() {
-      return timers;
+      return Array.from(timers);
     },
   };
 
