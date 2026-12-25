@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import sinon from 'sinon';
 import * as p from '../src';
 
