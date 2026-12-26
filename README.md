@@ -43,7 +43,7 @@ let timeout = pauseable.setTimeout(() => {
 setTimeout(() => {
   timeout.pause();
   timeout.isPaused(); // true
-  
+
   // resume after 3
   setTimeout(() => {
     timeout.resume();
